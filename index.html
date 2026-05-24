@@ -1,0 +1,1733 @@
+cat > /mnt/user-data/outputs/nexus_design_tokens.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus · Design Tokens</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #0f0e17;
+  --surface:   #1a1a2e;
+  --card:      #22213a;
+  --card2:     #2a2846;
+  --primary:   #6c47ff;
+  --secondary: #0d9488;
+  --gold:      #d97706;
+  --coral:     #e05c3e;
+  --txt1:      #ffffff;
+  --txt2:      #a0a0b8;
+  --txt3:      #5a5a7a;
+  --border:    rgba(255,255,255,0.06);
+  --border2:   rgba(255,255,255,0.12);
+  --glow-v:    rgba(108,71,255,0.3);
+  --glow-t:    rgba(13,148,136,0.25);
+  --font-d:    'DM Serif Display', serif;
+  --font-b:    'DM Sans', sans-serif;
+  --font-m:    'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-b);
+  background: var(--bg);
+  color: var(--txt1);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── NAV ── */
+.topnav {
+  position: sticky; top: 0; z-index: 100;
+  height: 52px;
+  background: rgba(15,14,23,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border2);
+  display: flex; align-items: center; gap: 4px;
+  padding: 0 24px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.topnav::-webkit-scrollbar { display: none; }
+.nav-logo {
+  font-family: var(--font-d);
+  font-size: 16px; color: var(--txt1);
+  margin-right: 16px; flex-shrink: 0;
+  letter-spacing: -0.3px;
+}
+.nav-logo span { color: var(--primary); }
+.nav-tab {
+  font-size: 11px; font-weight: 500;
+  padding: 5px 12px; border-radius: 20px;
+  border: 1px solid transparent;
+  color: var(--txt2); cursor: pointer;
+  white-space: nowrap; flex-shrink: 0;
+  transition: all .15s; background: none;
+  letter-spacing: 0.02em;
+}
+.nav-tab:hover { color: var(--txt1); border-color: var(--border2); }
+.nav-tab.active { color: var(--txt1); background: var(--card); border-color: var(--border2); }
+
+/* ── LAYOUT ── */
+.wrapper { max-width: 1200px; margin: 0 auto; padding: 32px 24px 80px; }
+
+/* ── SECTION TITLE ── */
+.sec-head {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 24px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sec-num {
+  font-size: 10px; font-weight: 600; letter-spacing: .08em;
+  color: var(--primary); font-family: var(--font-m);
+  background: rgba(108,71,255,.12); padding: 3px 8px; border-radius: 4px;
+}
+.sec-title {
+  font-family: var(--font-d); font-size: 20px; color: var(--txt1);
+}
+.sec-sub { font-size: 11px; color: var(--txt3); margin-left: auto; font-family: var(--font-m); }
+
+/* ── PANEL (section container) ── */
+.panel { margin-bottom: 56px; }
+
+/* ── GRID HELPERS ── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+.gridf { display: flex; flex-wrap: wrap; gap: 12px; }
+@media(max-width:900px){ .grid4{grid-template-columns:1fr 1fr;} .grid3{grid-template-columns:1fr 1fr;} }
+@media(max-width:600px){ .grid2,.grid3,.grid4{grid-template-columns:1fr;} }
+
+/* ── TOKEN LABEL ── */
+.tok {
+  font-family: var(--font-m); font-size: 10px;
+  color: var(--primary); letter-spacing: .04em;
+  display: block; margin-bottom: 4px;
+}
+.val {
+  font-family: var(--font-m); font-size: 11px;
+  color: var(--txt2);
+}
+
+/* ── COPY CHIP ── */
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--card2); border: 1px solid var(--border2);
+  border-radius: 5px; padding: 3px 8px;
+  font-family: var(--font-m); font-size: 11px; color: var(--txt2);
+  cursor: pointer; transition: all .15s; user-select: none;
+}
+.chip:hover { color: var(--txt1); border-color: var(--primary); }
+.chip:active { transform: scale(.96); }
+
+/* ════════════════════════════════════
+   1. COLORS
+═══════════════════════════════════ */
+.swatch-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch {
+  flex: 1; min-width: 120px; max-width: 180px;
+  border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--border2);
+  cursor: pointer; transition: transform .15s;
+}
+.swatch:hover { transform: translateY(-2px); }
+.swatch-block { height: 64px; }
+.swatch-info { background: var(--card); padding: 10px 12px; }
+.swatch-name { font-size: 11px; font-weight: 600; color: var(--txt1); margin-bottom: 2px; }
+.swatch-hex { font-family: var(--font-m); font-size: 10px; color: var(--txt3); }
+.swatch-role { font-size: 10px; color: var(--txt3); margin-top: 2px; }
+
+/* ════════════════════════════════════
+   2. TYPOGRAPHY
+═══════════════════════════════════ */
+.type-row {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 20px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  margin-bottom: 8px;
+}
+.type-sample { flex: 1; }
+.type-meta { text-align: right; flex-shrink: 0; }
+
+/* ════════════════════════════════════
+   3. SPACING
+═══════════════════════════════════ */
+.sp-row {
+  display: flex; align-items: center; gap: 16px;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+}
+.sp-row:last-child { border-bottom: none; }
+.sp-bar-wrap { flex: 1; }
+.sp-bar {
+  height: 20px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  opacity: .8;
+}
+.sp-label { font-family: var(--font-m); font-size: 11px; color: var(--txt1); min-width: 36px; }
+.sp-use { font-size: 11px; color: var(--txt3); min-width: 180px; text-align: right; }
+
+/* ════════════════════════════════════
+   4. BORDERS / RADIUS
+═══════════════════════════════════ */
+.radius-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+.radius-item {
+  background: var(--card); border: 1.5px solid var(--border2);
+  width: 80px; height: 80px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px;
+  cursor: default;
+}
+.radius-label { font-family: var(--font-m); font-size: 10px; color: var(--primary); }
+.radius-use { font-size: 10px; color: var(--txt3); text-align: center; padding: 0 4px; }
+
+/* ════════════════════════════════════
+   5. SHADOWS / GLOWS
+═══════════════════════════════════ */
+.shadow-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px; }
+.shadow-item {
+  background: var(--card); border-radius: 12px;
+  padding: 20px; text-align: center;
+  border: 1px solid var(--border);
+}
+.shadow-box {
+  width: 64px; height: 40px; border-radius: 10px;
+  background: var(--card2); margin: 0 auto 12px;
+}
+
+/* ════════════════════════════════════
+   6. BUTTONS
+═══════════════════════════════════ */
+.btn-demo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-b); font-weight: 500; cursor: pointer;
+  border: none; transition: all .15s; white-space: nowrap;
+}
+.btn:active { transform: scale(.97); }
+
+/* sizes */
+.btn-sm  { height: 32px; padding: 0 14px; font-size: 12px; border-radius: 8px; }
+.btn-md  { height: 40px; padding: 0 18px; font-size: 13px; border-radius: 10px; }
+.btn-lg  { height: 48px; padding: 0 24px; font-size: 14px; border-radius: 10px; }
+.btn-xl  { height: 56px; padding: 0 32px; font-size: 15px; border-radius: 10px; }
+
+/* variants */
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: #5a38e0; box-shadow: 0 0 20px var(--glow-v); }
+.btn-secondary { background: var(--secondary); color: #fff; }
+.btn-secondary:hover { background: #0b7a70; box-shadow: 0 0 20px var(--glow-t); }
+.btn-ghost { background: none; color: var(--txt1); border: 1px solid var(--border2); }
+.btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+.btn-danger { background: var(--coral); color: #fff; }
+.btn-danger:hover { background: #c44d33; }
+.btn-grad { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; }
+.btn-grad:hover { box-shadow: 0 0 24px rgba(108,71,255,.4); }
+
+/* ════════════════════════════════════
+   7. INPUTS
+═══════════════════════════════════ */
+.inp-wrap { position: relative; }
+.inp-label {
+  font-size: 11px; font-weight: 500; color: var(--txt2);
+  margin-bottom: 6px; display: block; letter-spacing: .03em;
+}
+.inp {
+  width: 100%; background: var(--card); border: 1px solid var(--border2);
+  border-radius: 12px; padding: 10px 14px;
+  font-family: var(--font-b); font-size: 13px; color: var(--txt1);
+  outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.inp::placeholder { color: var(--txt3); }
+.inp:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(108,71,255,.2); }
+.inp-error { border-color: var(--coral) !important; }
+.inp-err-msg { font-size: 11px; color: var(--coral); margin-top: 4px; }
+.inp-success { border-color: var(--secondary) !important; }
+
+/* ════════════════════════════════════
+   8. CARDS
+═══════════════════════════════════ */
+.card-base {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.card-base:hover { transform: translateY(-2px); border-color: var(--border2); box-shadow: 0 8px 32px rgba(0,0,0,.4); }
+
+.card-sm { padding: 12px 16px; border-radius: 12px; }
+.card-lg { padding: 28px 32px; border-radius: 20px; }
+
+/* ════════════════════════════════════
+   9. BADGES
+═══════════════════════════════════ */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 600; letter-spacing: .05em;
+  text-transform: uppercase; border-radius: 20px; padding: 3px 8px;
+}
+.badge-v { background: rgba(108,71,255,.15); color: #a78bfa; }
+.badge-t { background: rgba(13,148,136,.15); color: #2dd4bf; }
+.badge-g { background: rgba(217,119,6,.15); color: #fbbf24; }
+.badge-c { background: rgba(224,92,62,.15); color: #fb923c; }
+.badge-gn { background: rgba(22,163,74,.15); color: #4ade80; }
+.badge-shimmer {
+  background: linear-gradient(90deg,#d97706,#f59e0b,#d97706);
+  background-size: 200%; color: #fff;
+  animation: shimmer 2s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% center; } }
+
+/* ════════════════════════════════════
+   10. AVATARS
+═══════════════════════════════════ */
+.av-stack { display: flex; align-items: center; }
+.av-stack .av { margin-left: -8px; }
+.av-stack .av:first-child { margin-left: 0; }
+.av {
+  border-radius: 50%; border: 2px solid var(--bg);
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; color: #fff; font-size: 11px; flex-shrink: 0;
+}
+.av-online::after {
+  content: ''; position: absolute; bottom: 1px; right: 1px;
+  width: 30%; height: 30%; border-radius: 50%;
+  background: #22c55e; border: 2px solid var(--bg);
+}
+.av-wrap { position: relative; display: inline-block; }
+.aura {
+  position: absolute; inset: -5px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(108,71,255,.5) 0%, transparent 70%);
+  animation: pulse-aura 2s ease-in-out infinite;
+}
+@keyframes pulse-aura { 0%,100%{opacity:.6;transform:scale(1)} 50%{opacity:1;transform:scale(1.05)} }
+
+/* ════════════════════════════════════
+   11. CHAT BUBBLES
+═══════════════════════════════════ */
+.chat-area { background: var(--surface); border-radius: 16px; padding: 20px; }
+.msg-row { display: flex; gap: 10px; margin-bottom: 12px; align-items: flex-end; }
+.msg-row.mine { flex-direction: row-reverse; }
+.bubble {
+  max-width: 65%; padding: 10px 14px; font-size: 13px; line-height: 1.5; position: relative;
+}
+.bubble-them { background: var(--card); border-radius: 2px 18px 18px 18px; color: var(--txt1); }
+.bubble-mine { background: var(--primary); border-radius: 18px 2px 18px 18px; color: #fff; }
+.bubble-meta { font-size: 10px; color: var(--txt3); margin-top: 4px; }
+.mine .bubble-meta { text-align: right; }
+.reactions { display: flex; gap: 4px; margin-top: 6px; }
+.reaction {
+  background: var(--card2); border: 1px solid var(--border2);
+  border-radius: 20px; padding: 2px 8px; font-size: 11px; cursor: pointer;
+  transition: all .15s; display: flex; align-items: center; gap: 3px;
+}
+.reaction:hover { border-color: var(--primary); color: var(--txt1); }
+.typing { display: flex; gap: 4px; align-items: center; padding: 10px 14px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--txt3); animation: blink 1.4s ease-in-out infinite; }
+.dot:nth-child(2) { animation-delay: .2s; }
+.dot:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%,80%,100%{transform:scale(1);opacity:.4} 40%{transform:scale(1.2);opacity:1} }
+
+/* ════════════════════════════════════
+   12. SIDEBAR
+═══════════════════════════════════ */
+.sidebar-demo {
+  background: var(--surface); border-right: 1px solid var(--border);
+  width: 240px; border-radius: 16px; overflow: hidden;
+  font-size: 13px;
+}
+.sidebar-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.sidebar-section { padding: 8px 0; }
+.sidebar-label {
+  font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--txt3); padding: 6px 20px 4px;
+}
+.sidebar-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 20px; cursor: pointer; transition: all .15s;
+  color: var(--txt2); border-left: 2px solid transparent;
+}
+.sidebar-item:hover { color: var(--txt1); background: rgba(255,255,255,.04); }
+.sidebar-item.active { color: var(--txt1); background: rgba(108,71,255,.1); border-left-color: var(--primary); }
+.sidebar-dot { width: 7px; height: 7px; border-radius: 50%; }
+.unread-badge { margin-left: auto; background: var(--primary); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+
+/* ════════════════════════════════════
+   13. TOASTS
+═══════════════════════════════════ */
+.toast {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-radius: 12px;
+  font-size: 13px; border-left: 3px solid;
+  margin-bottom: 8px; background: var(--card2);
+}
+.toast-s { border-color: var(--secondary); }
+.toast-e { border-color: var(--coral); }
+.toast-i { border-color: var(--primary); }
+.toast-w { border-color: var(--gold); }
+.toast-icon { font-size: 16px; flex-shrink: 0; }
+
+/* ════════════════════════════════════
+   14. SKELETON
+═══════════════════════════════════ */
+.skel {
+  background: linear-gradient(90deg, var(--card) 25%, var(--card2) 50%, var(--card) 75%);
+  background-size: 200% 100%;
+  animation: shimmer-skel 1.5s linear infinite;
+  border-radius: 6px;
+}
+@keyframes shimmer-skel { to { background-position: -200% center; } }
+
+/* ════════════════════════════════════
+   15. LAYOUT WIREFRAME
+═══════════════════════════════════ */
+.layout-box {
+  border: 1.5px dashed var(--border2); border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 4px; color: var(--txt3);
+  font-size: 11px; text-align: center; font-family: var(--font-m);
+}
+.layout-frame {
+  background: var(--surface); border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--border2);
+}
+.layout-topbar {
+  background: var(--card); height: 52px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 20px;
+  gap: 8px; font-size: 11px; color: var(--txt2); font-family: var(--font-m);
+}
+.layout-body { display: flex; }
+.layout-sidebar { background: rgba(255,255,255,.02); width: 200px; padding: 12px; border-right: 1px solid var(--border); }
+.layout-main { flex: 1; padding: 12px; }
+.layout-right { background: rgba(255,255,255,.02); width: 160px; padding: 12px; border-left: 1px solid var(--border); }
+
+/* ════════════════════════════════════
+   TOOLTIP (copy feedback)
+═══════════════════════════════════ */
+#ctip {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--card2); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 8px 16px; font-size: 12px; color: var(--txt1);
+  font-family: var(--font-m); z-index: 9999; pointer-events: none;
+  opacity: 0; transition: opacity .2s;
+}
+#ctip.show { opacity: 1; }
+
+/* ════════════════════════════════════
+   XP / PROGRESS
+═══════════════════════════════════ */
+.xp-bar-wrap { background: var(--card2); border-radius: 20px; height: 8px; overflow: hidden; }
+.xp-bar { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--primary), var(--secondary)); }
+
+/* ════════════════════════════════════
+   TOGGLE
+═══════════════════════════════════ */
+.toggle { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-track {
+  position: absolute; inset: 0; border-radius: 20px;
+  background: var(--card2); border: 1px solid var(--border2);
+  cursor: pointer; transition: background .2s;
+}
+.toggle input:checked + .toggle-track { background: var(--primary); border-color: var(--primary); }
+.toggle-track::after {
+  content: ''; position: absolute; width: 16px; height: 16px;
+  border-radius: 50%; background: #fff; top: 2px; left: 2px;
+  transition: transform .2s;
+}
+.toggle input:checked + .toggle-track::after { transform: translateX(18px); }
+
+/* ════════════════════════════════════
+   GRADIENT DEMOS
+═══════════════════════════════════ */
+.grad-item {
+  height: 80px; border-radius: 12px; border: 1px solid var(--border2);
+  margin-bottom: 4px;
+}
+
+/* panels hidden */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="nav-logo">Nexus <span>·</span></div>
+  <button class="nav-tab active" onclick="showTab('colors',this)">Cores</button>
+  <button class="nav-tab" onclick="showTab('type',this)">Tipografia</button>
+  <button class="nav-tab" onclick="showTab('spacing',this)">Espaçamento</button>
+  <button class="nav-tab" onclick="showTab('radius',this)">Radius & Sombra</button>
+  <button class="nav-tab" onclick="showTab('buttons',this)">Botões</button>
+  <button class="nav-tab" onclick="showTab('inputs',this)">Inputs</button>
+  <button class="nav-tab" onclick="showTab('cards',this)">Cards</button>
+  <button class="nav-tab" onclick="showTab('badges',this)">Badges</button>
+  <button class="nav-tab" onclick="showTab('avatars',this)">Avatares</button>
+  <button class="nav-tab" onclick="showTab('chat',this)">Chat</button>
+  <button class="nav-tab" onclick="showTab('nav',this)">Sidebar & Nav</button>
+  <button class="nav-tab" onclick="showTab('toasts',this)">Toasts</button>
+  <button class="nav-tab" onclick="showTab('skel',this)">Skeletons</button>
+  <button class="nav-tab" onclick="showTab('layout',this)">Layouts</button>
+  <button class="nav-tab" onclick="showTab('gradients',this)">Gradientes</button>
+</nav>
+
+<div class="wrapper">
+
+<!-- ════════════ COLORS ════════════ -->
+<div id="tab-colors" class="tab-panel active">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">01</span>
+    <span class="sec-title">Paleta de Cores</span>
+    <span class="sec-sub">Clique no swatch para copiar o hex</span>
+  </div>
+
+  <div style="margin-bottom:20px;">
+    <div class="tok">BACKGROUNDS</div>
+    <div class="swatch-row">
+      <div class="swatch" onclick="copy('#0f0e17')">
+        <div class="swatch-block" style="background:#0f0e17;"></div>
+        <div class="swatch-info"><div class="swatch-name">Nexus Ink</div><div class="swatch-hex">#0f0e17</div><div class="swatch-role">Background principal</div></div>
+      </div>
+      <div class="swatch" onclick="copy('#1a1a2e')">
+        <div class="swatch-block" style="background:#1a1a2e;"></div>
+        <div class="swatch-info"><div class="swatch-name">Surface</div><div class="swatch-hex">#1a1a2e</div><div class="swatch-role">Sidebar, modais</div></div>
+      </div>
+      <div class="swatch" onclick="copy('#22213a')">
+        <div class="swatch-block" style="background:#22213a;"></div>
+        <div class="swatch-info"><div class="swatch-name">Card</div><div class="swatch-hex">#22213a</div><div class="swatch-role">Cards padrão</div></div>
+      </div>
+      <div class="swatch" onclick="copy('#2a2846')">
+        <div class="swatch-block" style="background:#2a2846;"></div>
+        <div class="swatch-info"><div class="swatch-name">Card Elevado</div><div class="swatch-hex">#2a2846</div><div class="swatch-role">Hover, destaque</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:20px;">
+    <div class="tok">BRAND</div>
+    <div class="swatch-row">
+      <div class="swatch" onclick="copy('#6c47ff')">
+        <div class="swatch-block" style="background:#6c47ff;"></div>
+        <div class="swatch-info"><div class="swatch-name">Electric Violet</div><div class="swatch-hex">#6c47ff</div><div class="swatch-role">Primary — CTA, ativo</div></div>
+      </div>
+      <div class="swatch" onclick="copy('#a78bfa')">
+        <div class="swatch-block" style="background:#a78bfa;"></div>
+        <div class="swatch-info"><div class="swatch-name">Soft Violet</div><div class="swatch-hex">#a78bfa</div><div class="swatch-role">Texto em destaque</div></div>
+      </div>
+      <div class="swatch" onclick="copy('#0d9488')">
+        <div class="swatch-block" style="background:#0d9488;"></div>
+        <div class="swatch-info"><div class="swatch-name">Deep Teal</div><div class="swatch-hex">#0d9488</div><div class="swatch-role">Secondary — ação 2</div></div>
+      </div>
+      <div class="swatch" onclick="copy('#2dd4bf')">
+        <div class="swatch-block" style="background:#2dd4bf;"></div>
+        <div class="swatch-info"><div class="swatch-name">Soft Teal</div><div class="swatch-hex">#2dd4bf</div><div class="swatch-role">Texto teal claro</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:20px;">
+    <div class="tok">ACCENTS</div>
+    <div class="swatch-row">
+      <div class="swatch" onclick="copy('#d97706')">
+        <div class="swatch-block" style="background:#d97706;"></div>
+        <div class="swatch-info"><div class="swatch-name">XP Gold</div><div class="swatch-hex">#d97706</div><div class="swatch-role">Conquistas, premium</div></div>
+      </div>
+      <div class="swatch" onclick="copy('#f59e0b')">
+        <div class="swatch-block" style="background:#f59e0b;"></div>
+        <div class="swatch-info"><div class="swatch-name">Gold Light</div><div class="swatch-hex">#f59e0b</div><div class="swatch-role">Gradient gold</div></div>
+      </div>
+      <div class="swatch" onclick="copy('#e05c3e')">
+        <div class="swatch-block" style="background:#e05c3e;"></div>
+        <div class="swatch-info"><div class="swatch-name">Live Coral</div><div class="swatch-hex">#e05c3e</div><div class="swatch-role">Ao vivo, urgência</div></div>
+      </div>
+      <div class="swatch" onclick="copy('#22c55e')">
+        <div class="swatch-block" style="background:#22c55e;"></div>
+        <div class="swatch-info"><div class="swatch-name">Online Green</div><div class="swatch-hex">#22c55e</div><div class="swatch-role">Status online</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="tok">TEXTO</div>
+    <div class="swatch-row">
+      <div class="swatch" onclick="copy('#ffffff')">
+        <div class="swatch-block" style="background:#ffffff;"></div>
+        <div class="swatch-info" style="background:#1a1a2e;"><div class="swatch-name" style="color:#fff;">Texto 1</div><div class="swatch-hex" style="color:#a0a0b8;">#ffffff</div><div class="swatch-role" style="color:#5a5a7a;">Títulos, principal</div></div>
+      </div>
+      <div class="swatch" onclick="copy('#a0a0b8')">
+        <div class="swatch-block" style="background:#a0a0b8;"></div>
+        <div class="swatch-info" style="background:#1a1a2e;"><div class="swatch-name" style="color:#a0a0b8;">Texto 2</div><div class="swatch-hex" style="color:#a0a0b8;">#a0a0b8</div><div class="swatch-role" style="color:#5a5a7a;">Subtítulos, meta</div></div>
+      </div>
+      <div class="swatch" onclick="copy('#5a5a7a')">
+        <div class="swatch-block" style="background:#5a5a7a;"></div>
+        <div class="swatch-info" style="background:#1a1a2e;"><div class="swatch-name" style="color:#5a5a7a;">Texto 3</div><div class="swatch-hex" style="color:#a0a0b8;">#5a5a7a</div><div class="swatch-role" style="color:#5a5a7a;">Placeholder, muted</div></div>
+      </div>
+      <div class="swatch" onclick="copy('rgba(255,255,255,0.06)')">
+        <div class="swatch-block" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15);"></div>
+        <div class="swatch-info" style="background:#1a1a2e;"><div class="swatch-name" style="color:#fff;">Border</div><div class="swatch-hex" style="color:#a0a0b8;">rgba(255,255,255,.06)</div><div class="swatch-role" style="color:#5a5a7a;">Bordas padrão</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ TYPOGRAPHY ════════════ -->
+<div id="tab-type" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">02</span>
+    <span class="sec-title">Tipografia</span>
+    <span class="sec-sub">DM Serif Display · DM Sans · JetBrains Mono</span>
+  </div>
+
+  <div class="type-row">
+    <div class="type-sample">
+      <div style="font-family:var(--font-d);font-size:48px;line-height:1.05;letter-spacing:-1px;">Nexus Display</div>
+    </div>
+    <div class="type-meta">
+      <div class="tok">DISPLAY / HERO</div>
+      <div class="val">DM Serif Display · 48px · ls -1px</div>
+    </div>
+  </div>
+
+  <div class="type-row">
+    <div class="type-sample">
+      <div style="font-family:var(--font-d);font-size:32px;line-height:1.1;letter-spacing:-0.5px;">Título de Seção</div>
+    </div>
+    <div class="type-meta">
+      <div class="tok">H1 / SECTION</div>
+      <div class="val">DM Serif Display · 32px · ls -0.5px</div>
+    </div>
+  </div>
+
+  <div class="type-row">
+    <div class="type-sample">
+      <div style="font-size:20px;font-weight:600;letter-spacing:-0.3px;">Subtítulo de Página</div>
+    </div>
+    <div class="type-meta">
+      <div class="tok">H2 / PAGE</div>
+      <div class="val">DM Sans 600 · 20px · ls -0.3px</div>
+    </div>
+  </div>
+
+  <div class="type-row">
+    <div class="type-sample">
+      <div style="font-size:16px;font-weight:600;">Card Title / Label</div>
+    </div>
+    <div class="type-meta">
+      <div class="tok">H3 / CARD TITLE</div>
+      <div class="val">DM Sans 600 · 16px</div>
+    </div>
+  </div>
+
+  <div class="type-row">
+    <div class="type-sample">
+      <div style="font-size:14px;line-height:1.6;color:var(--txt2);">Texto de corpo padrão. Legível em dark mode com espaçamento confortável de 1.6.</div>
+    </div>
+    <div class="type-meta">
+      <div class="tok">BODY</div>
+      <div class="val">DM Sans 400 · 14px · lh 1.6</div>
+    </div>
+  </div>
+
+  <div class="type-row">
+    <div class="type-sample">
+      <div style="font-size:12px;color:var(--txt3);">Meta information · timestamps · helper text</div>
+    </div>
+    <div class="type-meta">
+      <div class="tok">CAPTION / META</div>
+      <div class="val">DM Sans 400 · 12px · txt3</div>
+    </div>
+  </div>
+
+  <div class="type-row">
+    <div class="type-sample">
+      <div style="font-family:var(--font-m);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--txt3);">EYEBROW LABEL · SECTION TAG</div>
+    </div>
+    <div class="type-meta">
+      <div class="tok">EYEBROW</div>
+      <div class="val">DM Sans 600 · 11px · uppercase · ls .06em</div>
+    </div>
+  </div>
+
+  <div class="type-row">
+    <div class="type-sample">
+      <div style="font-family:var(--font-m);font-size:12px;color:var(--primary);">#channel-name · @username · 0x6c47ff</div>
+    </div>
+    <div class="type-meta">
+      <div class="tok">MONO / CODE</div>
+      <div class="val">JetBrains Mono 400 · 12px</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ SPACING ════════════ -->
+<div id="tab-spacing" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">03</span>
+    <span class="sec-title">Sistema de Espaçamento</span>
+    <span class="sec-sub">Base 8pt · Clique para copiar</span>
+  </div>
+
+  <div style="background:var(--card);border-radius:16px;padding:24px;">
+    <div class="sp-row">
+      <span class="sp-label">4px</span>
+      <div class="sp-bar-wrap"><div class="sp-bar" style="width:4px;"></div></div>
+      <span class="sp-use">micro — gap ícone / border</span>
+      <span class="chip" onclick="copy('4px')">4px</span>
+    </div>
+    <div class="sp-row">
+      <span class="sp-label">8px</span>
+      <div class="sp-bar-wrap"><div class="sp-bar" style="width:8px;"></div></div>
+      <span class="sp-use">gap pequeno — itens de lista</span>
+      <span class="chip" onclick="copy('8px')">8px</span>
+    </div>
+    <div class="sp-row">
+      <span class="sp-label">12px</span>
+      <div class="sp-bar-wrap"><div class="sp-bar" style="width:12px;"></div></div>
+      <span class="sp-use">padding input compacto — gap mensagens</span>
+      <span class="chip" onclick="copy('12px')">12px</span>
+    </div>
+    <div class="sp-row">
+      <span class="sp-label">16px</span>
+      <div class="sp-bar-wrap"><div class="sp-bar" style="width:16px;"></div></div>
+      <span class="sp-use">padding padrão — gap entre cards</span>
+      <span class="chip" onclick="copy('16px')">16px</span>
+    </div>
+    <div class="sp-row">
+      <span class="sp-label">20px</span>
+      <div class="sp-bar-wrap"><div class="sp-bar" style="width:20px;"></div></div>
+      <span class="sp-use">padding interno de card SM</span>
+      <span class="chip" onclick="copy('20px')">20px</span>
+    </div>
+    <div class="sp-row">
+      <span class="sp-label">24px</span>
+      <div class="sp-bar-wrap"><div class="sp-bar" style="width:24px;"></div></div>
+      <span class="sp-use">padding interno de card padrão</span>
+      <span class="chip" onclick="copy('24px')">24px</span>
+    </div>
+    <div class="sp-row">
+      <span class="sp-label">32px</span>
+      <div class="sp-bar-wrap"><div class="sp-bar" style="width:32px;"></div></div>
+      <span class="sp-use">padding lateral desktop — entre blocos</span>
+      <span class="chip" onclick="copy('32px')">32px</span>
+    </div>
+    <div class="sp-row">
+      <span class="sp-label">48px</span>
+      <div class="sp-bar-wrap"><div class="sp-bar" style="width:48px;"></div></div>
+      <span class="sp-use">seções grandes — entre seções do feed</span>
+      <span class="chip" onclick="copy('48px')">48px</span>
+    </div>
+    <div class="sp-row">
+      <span class="sp-label">64px</span>
+      <div class="sp-bar-wrap"><div class="sp-bar" style="width:64px;"></div></div>
+      <span class="sp-use">hero sections — margin top de página</span>
+      <span class="chip" onclick="copy('64px')">64px</span>
+    </div>
+    <div class="sp-row">
+      <span class="sp-label">96px</span>
+      <div class="sp-bar-wrap"><div class="sp-bar" style="width:96px;"></div></div>
+      <span class="sp-use">separações cinematográficas</span>
+      <span class="chip" onclick="copy('96px')">96px</span>
+    </div>
+  </div>
+
+  <div style="margin-top:24px;">
+    <div class="tok">CONTAINERS E DIMENSÕES FIXAS</div>
+    <div class="grid2" style="margin-top:12px;">
+      <div class="card-base">
+        <div class="tok">MAX WIDTH</div>
+        <div style="font-size:22px;font-weight:700;color:var(--txt1);margin:4px 0;">1440px</div>
+        <div class="val">Global · body max-width</div>
+      </div>
+      <div class="card-base">
+        <div class="tok">CONTENT WIDTH</div>
+        <div style="font-size:22px;font-weight:700;color:var(--txt1);margin:4px 0;">1280px</div>
+        <div class="val">Conteúdo principal</div>
+      </div>
+      <div class="card-base">
+        <div class="tok">SIDEBAR ABERTA</div>
+        <div style="font-size:22px;font-weight:700;color:var(--primary);margin:4px 0;">280px</div>
+        <div class="val">Desktop padrão</div>
+      </div>
+      <div class="card-base">
+        <div class="tok">SIDEBAR COMPACTA</div>
+        <div style="font-size:22px;font-weight:700;color:var(--secondary);margin:4px 0;">88px</div>
+        <div class="val">Tablet / só ícones</div>
+      </div>
+      <div class="card-base">
+        <div class="tok">TOPBAR HEIGHT</div>
+        <div style="font-size:22px;font-weight:700;color:var(--gold);margin:4px 0;">72px</div>
+        <div class="val">Navbar / topbar global</div>
+      </div>
+      <div class="card-base">
+        <div class="tok">PAINEL DIREITO</div>
+        <div style="font-size:22px;font-weight:700;color:var(--coral);margin:4px 0;">320px</div>
+        <div class="val">Dashboard right panel</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ RADIUS & SHADOW ════════════ -->
+<div id="tab-radius" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">04</span>
+    <span class="sec-title">Border Radius & Sombras</span>
+  </div>
+
+  <div class="tok" style="margin-bottom:12px;">BORDER RADIUS</div>
+  <div class="radius-grid" style="margin-bottom:32px;">
+    <div class="radius-item" style="border-radius:4px;">
+      <span class="radius-label">4px</span>
+      <span class="radius-use">Tags, chips</span>
+    </div>
+    <div class="radius-item" style="border-radius:8px;">
+      <span class="radius-label">8px</span>
+      <span class="radius-use">Tooltips</span>
+    </div>
+    <div class="radius-item" style="border-radius:10px;">
+      <span class="radius-label">10px</span>
+      <span class="radius-use">Botões</span>
+    </div>
+    <div class="radius-item" style="border-radius:12px;">
+      <span class="radius-label">12px</span>
+      <span class="radius-use">Inputs</span>
+    </div>
+    <div class="radius-item" style="border-radius:16px;">
+      <span class="radius-label">16px</span>
+      <span class="radius-use">Cards padrão</span>
+    </div>
+    <div class="radius-item" style="border-radius:18px;">
+      <span class="radius-label">18px</span>
+      <span class="radius-use">Chat bubbles</span>
+    </div>
+    <div class="radius-item" style="border-radius:20px;">
+      <span class="radius-label">20px</span>
+      <span class="radius-use">Modais</span>
+    </div>
+    <div class="radius-item" style="border-radius:9999px;">
+      <span class="radius-label">9999px</span>
+      <span class="radius-use">Pills, badges</span>
+    </div>
+    <div class="radius-item" style="border-radius:50%;width:80px;height:80px;">
+      <span class="radius-label">50%</span>
+      <span class="radius-use">Avatares</span>
+    </div>
+  </div>
+
+  <div class="tok" style="margin-bottom:12px;">CHAT BUBBLE RADIUS — ASSIMÉTRICO</div>
+  <div style="display:flex;gap:24px;margin-bottom:32px;flex-wrap:wrap;">
+    <div>
+      <div style="font-size:11px;color:var(--txt3);margin-bottom:8px;">Mensagem recebida</div>
+      <div style="background:var(--card);padding:10px 16px;border-radius:2px 18px 18px 18px;font-size:13px;display:inline-block;">
+        Oi, tudo bem? 👋
+      </div>
+      <div class="val" style="margin-top:6px;">border-radius: 2px 18px 18px 18px</div>
+    </div>
+    <div>
+      <div style="font-size:11px;color:var(--txt3);margin-bottom:8px;">Mensagem enviada</div>
+      <div style="background:var(--primary);padding:10px 16px;border-radius:18px 2px 18px 18px;font-size:13px;display:inline-block;">
+        Tudo ótimo! 🚀
+      </div>
+      <div class="val" style="margin-top:6px;">border-radius: 18px 2px 18px 18px</div>
+    </div>
+  </div>
+
+  <div class="tok" style="margin-bottom:12px;">SOMBRAS & GLOWS</div>
+  <div class="shadow-grid">
+    <div class="shadow-item">
+      <div class="shadow-box" style="box-shadow:0 2px 12px rgba(0,0,0,.3);"></div>
+      <div class="tok">ELEVATION SM</div>
+      <div class="chip" onclick="copy('0 2px 12px rgba(0,0,0,.3)')">0 2px 12px rgba(0,0,0,.3)</div>
+      <div class="val" style="margin-top:6px;">Cards em repouso</div>
+    </div>
+    <div class="shadow-item">
+      <div class="shadow-box" style="box-shadow:0 4px 24px rgba(0,0,0,.4);"></div>
+      <div class="tok">ELEVATION MD</div>
+      <div class="chip" onclick="copy('0 4px 24px rgba(0,0,0,.4)')">0 4px 24px rgba(0,0,0,.4)</div>
+      <div class="val" style="margin-top:6px;">Cards hover / modais</div>
+    </div>
+    <div class="shadow-item">
+      <div class="shadow-box" style="box-shadow:0 8px 32px rgba(0,0,0,.5);"></div>
+      <div class="tok">ELEVATION LG</div>
+      <div class="chip" onclick="copy('0 8px 32px rgba(0,0,0,.5)')">0 8px 32px rgba(0,0,0,.5)</div>
+      <div class="val" style="margin-top:6px;">Dropdowns, popovers</div>
+    </div>
+    <div class="shadow-item">
+      <div class="shadow-box" style="box-shadow:0 0 24px rgba(108,71,255,.35);border:1px solid rgba(108,71,255,.3);"></div>
+      <div class="tok">GLOW VIOLET</div>
+      <div class="chip" onclick="copy('0 0 24px rgba(108,71,255,.35)')">0 0 24px rgba(108,71,255,.35)</div>
+      <div class="val" style="margin-top:6px;">Botão primary hover</div>
+    </div>
+    <div class="shadow-item">
+      <div class="shadow-box" style="box-shadow:0 0 20px rgba(13,148,136,.3);border:1px solid rgba(13,148,136,.25);"></div>
+      <div class="tok">GLOW TEAL</div>
+      <div class="chip" onclick="copy('0 0 20px rgba(13,148,136,.3)')">0 0 20px rgba(13,148,136,.3)</div>
+      <div class="val" style="margin-top:6px;">Botão secondary hover</div>
+    </div>
+    <div class="shadow-item">
+      <div class="shadow-box" style="box-shadow:0 0 0 3px rgba(108,71,255,.25);border:1px solid var(--primary);"></div>
+      <div class="tok">FOCUS RING</div>
+      <div class="chip" onclick="copy('0 0 0 3px rgba(108,71,255,.25)')">0 0 0 3px rgba(108,71,255,.25)</div>
+      <div class="val" style="margin-top:6px;">Input focus state</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ BUTTONS ════════════ -->
+<div id="tab-buttons" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">05</span>
+    <span class="sec-title">Botões</span>
+    <span class="sec-sub">Hover e clique ativos</span>
+  </div>
+
+  <div style="margin-bottom:28px;">
+    <div class="tok" style="margin-bottom:12px;">VARIANTES</div>
+    <div class="btn-demo">
+      <button class="btn btn-primary btn-md">Primary</button>
+      <button class="btn btn-secondary btn-md">Secondary</button>
+      <button class="btn btn-ghost btn-md">Ghost</button>
+      <button class="btn btn-danger btn-md">Danger</button>
+      <button class="btn btn-grad btn-md">Gradient CTA</button>
+    </div>
+  </div>
+
+  <div style="margin-bottom:28px;">
+    <div class="tok" style="margin-bottom:12px;">TAMANHOS — height / padding / font-size</div>
+    <div class="btn-demo" style="align-items:center;">
+      <div style="text-align:center;">
+        <button class="btn btn-primary btn-sm">SM</button>
+        <div class="val" style="margin-top:6px;">h:32 px:14 12px</div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn btn-primary btn-md">MD</button>
+        <div class="val" style="margin-top:6px;">h:40 px:18 13px</div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn btn-primary btn-lg">LG</button>
+        <div class="val" style="margin-top:6px;">h:48 px:24 14px</div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn btn-primary btn-xl">XL</button>
+        <div class="val" style="margin-top:6px;">h:56 px:32 15px</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:28px;">
+    <div class="tok" style="margin-bottom:12px;">BORDER RADIUS</div>
+    <div class="val" style="margin-bottom:8px;">Todos os botões: <span style="color:var(--primary);">border-radius: 10px</span></div>
+    <div class="val">SM (32px): <span style="color:var(--primary);">border-radius: 8px</span></div>
+  </div>
+
+  <div>
+    <div class="tok" style="margin-bottom:12px;">ESTADOS</div>
+    <div class="grid3">
+      <div class="card-base card-sm">
+        <div style="font-size:11px;color:var(--txt3);margin-bottom:8px;">Default</div>
+        <button class="btn btn-primary btn-md" style="pointer-events:none;">Criar conta</button>
+        <div class="val" style="margin-top:8px;">bg: #6c47ff</div>
+      </div>
+      <div class="card-base card-sm">
+        <div style="font-size:11px;color:var(--txt3);margin-bottom:8px;">Hover</div>
+        <button class="btn btn-primary btn-md" style="pointer-events:none;background:#5a38e0;box-shadow:0 0 20px var(--glow-v);">Criar conta</button>
+        <div class="val" style="margin-top:8px;">bg: #5a38e0 + glow</div>
+      </div>
+      <div class="card-base card-sm">
+        <div style="font-size:11px;color:var(--txt3);margin-bottom:8px;">Press</div>
+        <button class="btn btn-primary btn-md" style="pointer-events:none;transform:scale(.97);">Criar conta</button>
+        <div class="val" style="margin-top:8px;">scale: 0.97</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px;">
+    <div class="tok" style="margin-bottom:8px;">TRANSIÇÃO</div>
+    <div class="chip" onclick="copy('transition: all 150ms cubic-bezier(0.4,0,0.2,1)')">transition: all 150ms cubic-bezier(0.4,0,0.2,1)</div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ INPUTS ════════════ -->
+<div id="tab-inputs" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">06</span>
+    <span class="sec-title">Inputs & Forms</span>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="tok" style="margin-bottom:12px;">DEFAULT</div>
+      <label class="inp-label">Email</label>
+      <input class="inp" type="text" placeholder="voce@nexus.gg">
+      <div class="val" style="margin-top:8px;">bg: #22213a · border: rgba(255,255,255,.08) · radius: 12px · padding: 10px 14px</div>
+    </div>
+    <div>
+      <div class="tok" style="margin-bottom:12px;">FOCUS (clique para ver)</div>
+      <label class="inp-label">Username</label>
+      <input class="inp" type="text" placeholder="@seuusuario" style="border-color:var(--primary);box-shadow:0 0 0 3px rgba(108,71,255,.2);">
+      <div class="val" style="margin-top:8px;">border: #6c47ff · ring: 0 0 0 3px rgba(108,71,255,.2)</div>
+    </div>
+    <div>
+      <div class="tok" style="margin-bottom:12px;">ERROR</div>
+      <label class="inp-label">Senha</label>
+      <input class="inp inp-error" type="password" value="123">
+      <div class="inp-err-msg">Mínimo de 8 caracteres</div>
+      <div class="val" style="margin-top:8px;">border: #e05c3e</div>
+    </div>
+    <div>
+      <div class="tok" style="margin-bottom:12px;">SUCCESS</div>
+      <label class="inp-label">Username</label>
+      <input class="inp inp-success" type="text" value="nexus_player">
+      <div style="font-size:11px;color:var(--secondary);margin-top:4px;">✓ Disponível</div>
+      <div class="val" style="margin-top:8px;">border: #0d9488</div>
+    </div>
+  </div>
+
+  <div style="margin-top:24px;">
+    <div class="tok" style="margin-bottom:12px;">TOGGLE</div>
+    <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <label class="toggle"><input type="checkbox"><span class="toggle-track"></span></label>
+        <span style="font-size:13px;color:var(--txt2);">Notificações</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
+        <span style="font-size:13px;color:var(--txt2);">Dark mode</span>
+      </div>
+    </div>
+    <div class="val" style="margin-top:8px;">width: 40px · height: 22px · thumb: 16px · checked bg: #6c47ff</div>
+  </div>
+
+  <div style="margin-top:24px;">
+    <div class="tok" style="margin-bottom:12px;">TEXTAREA / CHAT INPUT</div>
+    <div style="background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;">
+      <span style="font-size:13px;color:var(--txt3);flex:1;">Mensagem em #geral...</span>
+      <span style="color:var(--txt3);font-size:18px;">😊</span>
+      <span style="color:var(--txt3);font-size:18px;">📎</span>
+    </div>
+    <div class="val" style="margin-top:8px;">bg: surface · border-radius: 12px · padding: 12px 16px</div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ CARDS ════════════ -->
+<div id="tab-cards" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">07</span>
+    <span class="sec-title">Cards</span>
+    <span class="sec-sub">Hover ativo em todos</span>
+  </div>
+
+  <div class="grid3" style="margin-bottom:24px;">
+    <div>
+      <div class="tok" style="margin-bottom:8px;">CARD SM · 12px 16px · r:12px</div>
+      <div class="card-base card-sm" style="cursor:pointer;">
+        <div style="font-size:12px;font-weight:600;margin-bottom:2px;">Card Compacto</div>
+        <div style="font-size:11px;color:var(--txt3);">Itens de lista, sidebar</div>
+      </div>
+    </div>
+    <div>
+      <div class="tok" style="margin-bottom:8px;">CARD MD · 20px · r:16px ← padrão</div>
+      <div class="card-base" style="cursor:pointer;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:4px;">Card Padrão</div>
+        <div style="font-size:12px;color:var(--txt2);">Feed, dashboard, grid geral</div>
+        <div style="margin-top:12px;height:4px;background:var(--primary);border-radius:2px;width:60%;opacity:.5;"></div>
+      </div>
+    </div>
+    <div>
+      <div class="tok" style="margin-bottom:8px;">CARD LG · 28px 32px · r:20px</div>
+      <div class="card-base card-lg" style="cursor:pointer;">
+        <div style="font-size:16px;font-weight:600;margin-bottom:6px;">Card Grande</div>
+        <div style="font-size:12px;color:var(--txt2);">Perfil, hero cards, modais</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:24px;">
+    <div>
+      <div class="tok" style="margin-bottom:8px;">CARD COM BORDA COLORED</div>
+      <div class="card-base" style="border-left:3px solid var(--primary);cursor:pointer;">
+        <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Feature Highlight</div>
+        <div style="font-size:12px;color:var(--txt2);">border-left: 3px solid #6c47ff</div>
+      </div>
+    </div>
+    <div>
+      <div class="tok" style="margin-bottom:8px;">CARD GLASSMORPHISM</div>
+      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px;backdrop-filter:blur(12px);cursor:pointer;">
+        <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Glassmorphism</div>
+        <div style="font-size:12px;color:var(--txt2);">bg: rgba(255,255,255,.04) · blur: 12px</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="tok" style="margin-bottom:8px;">CARD DE COMUNIDADE</div>
+    <div class="card-base" style="cursor:pointer;padding:0;overflow:hidden;max-width:280px;">
+      <div style="height:80px;background:linear-gradient(135deg,#6c47ff,#0d9488);"></div>
+      <div style="padding:16px;padding-top:0;position:relative;">
+        <div style="width:48px;height:48px;background:var(--card2);border-radius:12px;border:3px solid var(--card);margin-top:-24px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;font-size:20px;">🎮</div>
+        <div style="font-size:14px;font-weight:600;">Gaming Central</div>
+        <div style="font-size:12px;color:var(--txt3);margin-top:2px;">8.4k membros · <span style="color:#22c55e;">● 312 online</span></div>
+        <div style="font-size:11px;color:var(--txt2);margin-top:8px;">A maior comunidade de games do Nexus.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px;">
+    <div class="tok" style="margin-bottom:8px;">HOVER STATE</div>
+    <div class="chip" onclick="copy('transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,.4); border-color: rgba(255,255,255,.12)')">transform: translateY(-2px) · shadow up · border brighter</div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ BADGES ════════════ -->
+<div id="tab-badges" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">08</span>
+    <span class="sec-title">Badges & Pills</span>
+  </div>
+
+  <div style="margin-bottom:24px;">
+    <div class="tok" style="margin-bottom:12px;">VARIANTES DE COR</div>
+    <div class="gridf">
+      <div>
+        <span class="badge badge-v">Nível 24</span>
+        <div class="val" style="margin-top:6px;">Violet · primary</div>
+      </div>
+      <div>
+        <span class="badge badge-t">Comunidade</span>
+        <div class="val" style="margin-top:6px;">Teal · secondary</div>
+      </div>
+      <div>
+        <span class="badge badge-g">✦ Conquista</span>
+        <div class="val" style="margin-top:6px;">Gold · gamificação</div>
+      </div>
+      <div>
+        <span class="badge badge-c">● AO VIVO</span>
+        <div class="val" style="margin-top:6px;">Coral · urgência</div>
+      </div>
+      <div>
+        <span class="badge badge-gn">✓ Verificado</span>
+        <div class="val" style="margin-top:6px;">Green · status ok</div>
+      </div>
+      <div>
+        <span class="badge badge-shimmer">★ RARO</span>
+        <div class="val" style="margin-top:6px;">Shimmer gold · drop raro</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:24px;">
+    <div class="tok" style="margin-bottom:12px;">TAMANHOS</div>
+    <div class="val" style="margin-bottom:8px;">Todos: font-size 10px · font-weight 600 · uppercase · letter-spacing .05em · border-radius 20px</div>
+    <div class="gridf">
+      <div>
+        <span class="badge badge-v" style="padding:2px 6px;font-size:9px;">XS</span>
+        <div class="val" style="margin-top:4px;">9px · 2px 6px</div>
+      </div>
+      <div>
+        <span class="badge badge-v">SM padrão</span>
+        <div class="val" style="margin-top:4px;">10px · 3px 8px</div>
+      </div>
+      <div>
+        <span class="badge badge-v" style="padding:4px 12px;font-size:11px;">MD</span>
+        <div class="val" style="margin-top:4px;">11px · 4px 12px</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="tok" style="margin-bottom:12px;">XP BAR</div>
+    <div style="background:var(--card);border-radius:12px;padding:16px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:12px;font-weight:600;">Nível 24 · Arquiteto Digital</span>
+        <span style="font-size:11px;color:var(--txt3);">4.2k / 5k XP</span>
+      </div>
+      <div class="xp-bar-wrap">
+        <div class="xp-bar" style="width:84%;"></div>
+      </div>
+      <div class="val" style="margin-top:8px;">height: 8px · radius: 20px · gradient violet→teal</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ AVATARS ════════════ -->
+<div id="tab-avatars" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">09</span>
+    <span class="sec-title">Avatares & Status</span>
+  </div>
+
+  <div style="margin-bottom:28px;">
+    <div class="tok" style="margin-bottom:12px;">TAMANHOS</div>
+    <div class="gridf" style="align-items:flex-end;">
+      <div style="text-align:center;">
+        <div class="av" style="width:24px;height:24px;font-size:9px;margin:0 auto 6px;">N</div>
+        <div class="val">24px</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="av" style="width:32px;height:32px;font-size:11px;margin:0 auto 6px;">N</div>
+        <div class="val">32px</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="av" style="width:40px;height:40px;font-size:13px;margin:0 auto 6px;">N</div>
+        <div class="val">40px</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="av" style="width:48px;height:48px;font-size:15px;margin:0 auto 6px;">N</div>
+        <div class="val">48px</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="av" style="width:64px;height:64px;font-size:20px;margin:0 auto 6px;">N</div>
+        <div class="val">64px</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="av" style="width:96px;height:96px;font-size:30px;margin:0 auto 6px;">N</div>
+        <div class="val">96px</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:28px;">
+    <div class="tok" style="margin-bottom:12px;">STATUS INDICATORS</div>
+    <div class="gridf" style="align-items:center;gap:24px;">
+      <div style="text-align:center;">
+        <div class="av-wrap" style="display:inline-block;">
+          <div class="av" style="width:48px;height:48px;font-size:16px;">N</div>
+          <div class="av-online" style="position:absolute;bottom:1px;right:1px;width:14px;height:14px;border-radius:50%;background:#22c55e;border:2px solid var(--bg);"></div>
+        </div>
+        <div class="val" style="margin-top:6px;">Online · #22c55e</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="av-wrap" style="display:inline-block;">
+          <div class="av" style="width:48px;height:48px;font-size:16px;opacity:.6;">N</div>
+          <div style="position:absolute;bottom:1px;right:1px;width:14px;height:14px;border-radius:50%;background:#f59e0b;border:2px solid var(--bg);"></div>
+        </div>
+        <div class="val" style="margin-top:6px;">Ausente · #f59e0b</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="av-wrap" style="display:inline-block;">
+          <div class="av" style="width:48px;height:48px;font-size:16px;opacity:.4;">N</div>
+          <div style="position:absolute;bottom:1px;right:1px;width:14px;height:14px;border-radius:50%;background:var(--txt3);border:2px solid var(--bg);"></div>
+        </div>
+        <div class="val" style="margin-top:6px;">Offline · #5a5a7a</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="av-wrap" style="display:inline-block;">
+          <div class="aura"></div>
+          <div class="av" style="width:48px;height:48px;font-size:16px;position:relative;z-index:1;">N</div>
+          <div style="position:absolute;bottom:1px;right:1px;width:14px;height:14px;border-radius:50%;background:#6c47ff;border:2px solid var(--bg);z-index:2;"></div>
+        </div>
+        <div class="val" style="margin-top:6px;">Aura ativa (premium)</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="tok" style="margin-bottom:12px;">GRUPO DE AVATARES (stack)</div>
+    <div class="av-stack" style="margin-bottom:8px;">
+      <div class="av" style="width:36px;height:36px;font-size:12px;background:linear-gradient(135deg,#6c47ff,#a78bfa);">A</div>
+      <div class="av" style="width:36px;height:36px;font-size:12px;background:linear-gradient(135deg,#0d9488,#2dd4bf);">B</div>
+      <div class="av" style="width:36px;height:36px;font-size:12px;background:linear-gradient(135deg,#d97706,#f59e0b);">C</div>
+      <div class="av" style="width:36px;height:36px;font-size:12px;background:var(--card2);color:var(--txt2);">+5</div>
+    </div>
+    <div class="val">margin-left: -8px · border: 2px solid bg · último: count</div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ CHAT ════════════ -->
+<div id="tab-chat" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">10</span>
+    <span class="sec-title">Chat Bubbles & Mensagens</span>
+  </div>
+
+  <div class="chat-area" style="max-width:560px;margin-bottom:24px;">
+
+    <!-- Mensagens deles -->
+    <div class="msg-row">
+      <div class="av-wrap">
+        <div class="av" style="width:32px;height:32px;font-size:11px;flex-shrink:0;">A</div>
+        <div style="position:absolute;bottom:0;right:0;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid var(--surface);"></div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--txt3);margin-bottom:4px;">Alice <span style="margin-left:6px;">14:23</span></div>
+        <div class="bubble bubble-them">Oi! Já viram o novo drop de hoje? 🔥</div>
+        <div class="reactions">
+          <div class="reaction">🔥 <span>12</span></div>
+          <div class="reaction">👀 <span>4</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mensagens consecutivas (sem avatar repetido) -->
+    <div class="msg-row" style="padding-left:42px;">
+      <div>
+        <div class="bubble bubble-them">Tem um badge raro disponível por só 24h</div>
+      </div>
+    </div>
+
+    <!-- Minha mensagem -->
+    <div class="msg-row mine">
+      <div class="av" style="width:32px;height:32px;font-size:11px;flex-shrink:0;">V</div>
+      <div>
+        <div style="font-size:11px;color:var(--txt3);margin-bottom:4px;text-align:right;">Você <span style="margin-left:6px;">14:24</span></div>
+        <div class="bubble bubble-mine">Já peguei! Que drop incrível 🚀</div>
+        <div class="bubble-meta">✓✓ Lida</div>
+      </div>
+    </div>
+
+    <!-- Typing indicator -->
+    <div class="msg-row">
+      <div class="av" style="width:32px;height:32px;font-size:11px;flex-shrink:0;">A</div>
+      <div class="bubble bubble-them" style="padding:10px 14px;">
+        <div class="typing">
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card-base card-sm">
+      <div class="tok">BUBBLE DELES</div>
+      <div class="val" style="margin-top:4px;">bg: #22213a</div>
+      <div class="val">radius: 2px 18px 18px 18px</div>
+      <div class="val">padding: 10px 14px</div>
+      <div class="val">font: 13px · lh 1.5</div>
+    </div>
+    <div class="card-base card-sm">
+      <div class="tok">BUBBLE MINHA</div>
+      <div class="val" style="margin-top:4px;">bg: #6c47ff</div>
+      <div class="val">radius: 18px 2px 18px 18px</div>
+      <div class="val">padding: 10px 14px</div>
+      <div class="val">max-width: 65%</div>
+    </div>
+    <div class="card-base card-sm">
+      <div class="tok">GAP ENTRE MENSAGENS</div>
+      <div class="val" style="margin-top:4px;">margin-bottom: 12px</div>
+      <div class="val">Mesmo autor: padding-left: 42px</div>
+    </div>
+    <div class="card-base card-sm">
+      <div class="tok">REACTIONS</div>
+      <div class="val" style="margin-top:4px;">bg: #2a2846 · border: border2</div>
+      <div class="val">radius: 20px · padding: 2px 8px</div>
+      <div class="val">font: 11px · gap: 4px</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ SIDEBAR & NAV ════════════ -->
+<div id="tab-nav" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">11</span>
+    <span class="sec-title">Sidebar & Navegação</span>
+  </div>
+
+  <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;margin-bottom:32px;">
+    <div>
+      <div class="tok" style="margin-bottom:8px;">SIDEBAR · 240px demo</div>
+      <div class="sidebar-demo">
+        <div class="sidebar-header">
+          <div style="font-size:13px;font-weight:600;">Gaming Central</div>
+          <div style="font-size:11px;color:var(--secondary);margin-top:2px;">● 312 online</div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">Texto</div>
+          <div class="sidebar-item active">
+            <div class="sidebar-dot" style="background:var(--txt3);"></div>
+            <span># geral</span>
+          </div>
+          <div class="sidebar-item">
+            <div class="sidebar-dot" style="background:var(--txt3);"></div>
+            <span># drops</span>
+            <span class="unread-badge">3</span>
+          </div>
+          <div class="sidebar-item">
+            <div class="sidebar-dot" style="background:var(--txt3);"></div>
+            <span># clips</span>
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">Voz</div>
+          <div class="sidebar-item">
+            <div class="sidebar-dot" style="background:#22c55e;"></div>
+            <span>🔊 Sala principal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:1;min-width:280px;">
+      <div class="tok" style="margin-bottom:12px;">ESPECIFICAÇÕES DA SIDEBAR</div>
+      <div class="grid2">
+        <div class="card-base card-sm">
+          <div class="tok">LARGURA ABERTA</div>
+          <div style="font-size:20px;font-weight:700;color:var(--primary);margin:4px 0;">280px</div>
+          <div class="val">Desktop padrão</div>
+        </div>
+        <div class="card-base card-sm">
+          <div class="tok">LARGURA COMPACTA</div>
+          <div style="font-size:20px;font-weight:700;color:var(--secondary);margin:4px 0;">88px</div>
+          <div class="val">Tablet / só ícones</div>
+        </div>
+        <div class="card-base card-sm">
+          <div class="tok">ITEM HEIGHT</div>
+          <div style="font-size:20px;font-weight:700;color:var(--gold);margin:4px 0;">36px</div>
+          <div class="val">padding: 8px 20px</div>
+        </div>
+        <div class="card-base card-sm">
+          <div class="tok">ACTIVE INDICATOR</div>
+          <div class="val" style="margin-top:4px;">border-left: 2px solid #6c47ff</div>
+          <div class="val">bg: rgba(108,71,255,.1)</div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div class="tok" style="margin-bottom:8px;">TOPBAR HEIGHT</div>
+        <div style="background:var(--card);height:52px;border-radius:10px;display:flex;align-items:center;padding:0 16px;gap:8px;border:1px solid var(--border2);">
+          <div style="width:80px;height:8px;background:var(--card2);border-radius:4px;"></div>
+          <div style="flex:1;"></div>
+          <div style="width:32px;height:8px;background:var(--card2);border-radius:4px;"></div>
+          <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));"></div>
+        </div>
+        <div class="val" style="margin-top:6px;">height: 72px · bg blur: rgba(15,14,23,.85) + backdrop-filter: blur(16px)</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ TOASTS ════════════ -->
+<div id="tab-toasts" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">12</span>
+    <span class="sec-title">Toasts & Feedback</span>
+  </div>
+
+  <div style="max-width:380px;">
+    <div class="toast toast-s">
+      <span class="toast-icon">✓</span>
+      <div>
+        <div style="font-size:13px;font-weight:600;">Salvo com sucesso</div>
+        <div style="font-size:11px;color:var(--txt3);">Suas configurações foram atualizadas.</div>
+      </div>
+    </div>
+    <div class="toast toast-e">
+      <span class="toast-icon">✕</span>
+      <div>
+        <div style="font-size:13px;font-weight:600;">Erro ao enviar</div>
+        <div style="font-size:11px;color:var(--txt3);">Verifique sua conexão e tente novamente.</div>
+      </div>
+    </div>
+    <div class="toast toast-i">
+      <span class="toast-icon">ℹ</span>
+      <div>
+        <div style="font-size:13px;font-weight:600;">Nova conquista disponível</div>
+        <div style="font-size:11px;color:var(--txt3);">Você desbloqueou "Pioneiro" 🎖️</div>
+      </div>
+    </div>
+    <div class="toast toast-w">
+      <span class="toast-icon">⚠</span>
+      <div>
+        <div style="font-size:13px;font-weight:600;">Drop expira em 2h</div>
+        <div style="font-size:11px;color:var(--txt3);">Badge "Nexus Founder" disponível por pouco tempo.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px;" class="grid2">
+    <div class="card-base card-sm">
+      <div class="tok">POSIÇÃO</div>
+      <div class="val" style="margin-top:4px;">Desktop: bottom-right</div>
+      <div class="val">Mobile: bottom-center</div>
+    </div>
+    <div class="card-base card-sm">
+      <div class="tok">ANIMAÇÃO</div>
+      <div class="val" style="margin-top:4px;">Entrada: slide-up + fade</div>
+      <div class="val">Auto-dismiss: 4 segundos</div>
+    </div>
+    <div class="card-base card-sm">
+      <div class="tok">DIMENSÕES</div>
+      <div class="val" style="margin-top:4px;">min-width: 300px</div>
+      <div class="val">padding: 12px 16px · radius: 12px</div>
+    </div>
+    <div class="card-base card-sm">
+      <div class="tok">BORDA ESQUERDA</div>
+      <div class="val" style="margin-top:4px;">success: #0d9488</div>
+      <div class="val">error: #e05c3e · info: #6c47ff · warn: #d97706</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ SKELETON ════════════ -->
+<div id="tab-skel" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">13</span>
+    <span class="sec-title">Skeleton Loading</span>
+    <span class="sec-sub">Shimmer animado · nunca spinner isolado</span>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="tok" style="margin-bottom:12px;">CARD POST</div>
+      <div class="card-base" style="pointer-events:none;">
+        <div style="display:flex;gap:12px;margin-bottom:14px;">
+          <div class="skel" style="width:40px;height:40px;border-radius:50%;flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div class="skel" style="height:12px;width:60%;margin-bottom:6px;"></div>
+            <div class="skel" style="height:10px;width:40%;"></div>
+          </div>
+        </div>
+        <div class="skel" style="height:12px;margin-bottom:8px;"></div>
+        <div class="skel" style="height:12px;width:80%;margin-bottom:8px;"></div>
+        <div class="skel" style="height:12px;width:50%;margin-bottom:16px;"></div>
+        <div class="skel" style="height:120px;border-radius:12px;"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="tok" style="margin-bottom:12px;">LISTA DE MEMBROS</div>
+      <div class="card-base" style="pointer-events:none;">
+        <div class="skel" style="height:10px;width:80px;margin-bottom:12px;"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div class="skel" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;"></div>
+          <div style="flex:1;"><div class="skel" style="height:11px;width:60%;margin-bottom:5px;"></div><div class="skel" style="height:9px;width:40%;"></div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div class="skel" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;"></div>
+          <div style="flex:1;"><div class="skel" style="height:11px;width:70%;margin-bottom:5px;"></div><div class="skel" style="height:9px;width:35%;"></div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="skel" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;"></div>
+          <div style="flex:1;"><div class="skel" style="height:11px;width:55%;margin-bottom:5px;"></div><div class="skel" style="height:9px;width:45%;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px;" class="card-base card-sm">
+    <div class="tok">CSS DO SHIMMER</div>
+    <div style="margin-top:8px;" class="chip" onclick="copy('background: linear-gradient(90deg, #22213a 25%, #2a2846 50%, #22213a 75%); background-size: 200% 100%; animation: shimmer 1.5s linear infinite;')">
+      gradient 90deg · bg-size 200% · animation 1.5s linear infinite
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ LAYOUTS ════════════ -->
+<div id="tab-layout" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">14</span>
+    <span class="sec-title">Layouts das Páginas</span>
+    <span class="sec-sub">Wireframes proporcionais</span>
+  </div>
+
+  <div style="margin-bottom:28px;">
+    <div class="tok" style="margin-bottom:10px;">DASHBOARD — 3 colunas</div>
+    <div class="layout-frame">
+      <div class="layout-topbar">
+        <span>⬛ Nexus</span>
+        <span style="flex:1;"></span>
+        <span>🔔</span><span>👤</span>
+      </div>
+      <div class="layout-body" style="min-height:200px;">
+        <div class="layout-sidebar">
+          <div class="layout-box" style="height:180px;border-radius:8px;">Sidebar<br>280px<br>servidores / DMs</div>
+        </div>
+        <div class="layout-main">
+          <div class="layout-box" style="height:180px;border-radius:8px;">Feed Principal<br>flex: 1<br>posts / eventos</div>
+        </div>
+        <div class="layout-right">
+          <div class="layout-box" style="height:180px;border-radius:8px;">Painel Dir.<br>320px<br>online / XP</div>
+        </div>
+      </div>
+    </div>
+    <div class="val" style="margin-top:8px;">topbar: 72px · sidebar: 280px · right panel: 320px · main: flex 1</div>
+  </div>
+
+  <div style="margin-bottom:28px;">
+    <div class="tok" style="margin-bottom:10px;">CHAT — 3 colunas</div>
+    <div class="layout-frame">
+      <div class="layout-topbar"><span># geral · 312 membros online</span></div>
+      <div class="layout-body" style="min-height:180px;">
+        <div class="layout-sidebar" style="width:160px;">
+          <div class="layout-box" style="height:160px;border-radius:8px;">Canais<br>240px</div>
+        </div>
+        <div class="layout-main">
+          <div class="layout-box" style="height:160px;border-radius:8px;">Mensagens<br>flex: 1</div>
+        </div>
+        <div class="layout-right" style="width:140px;">
+          <div class="layout-box" style="height:160px;border-radius:8px;">Membros<br>240px</div>
+        </div>
+      </div>
+    </div>
+    <div class="val" style="margin-top:8px;">canais: 240px · chat: flex 1 · membros: 240px</div>
+  </div>
+
+  <div style="margin-bottom:28px;">
+    <div class="tok" style="margin-bottom:10px;">PERFIL — banner + conteúdo</div>
+    <div class="layout-frame">
+      <div style="height:80px;background:linear-gradient(135deg,var(--primary),var(--secondary));position:relative;">
+        <div style="position:absolute;bottom:-24px;left:20px;width:48px;height:48px;border-radius:50%;background:var(--card2);border:3px solid var(--surface);"></div>
+      </div>
+      <div class="layout-body" style="padding:32px 20px 16px;display:block;">
+        <div style="display:flex;gap:16px;">
+          <div class="layout-box" style="flex:1;height:100px;border-radius:8px;">Bio + Badges + XP</div>
+          <div class="layout-box" style="width:160px;height:100px;border-radius:8px;">Heatmap + Conquistas</div>
+        </div>
+      </div>
+    </div>
+    <div class="val" style="margin-top:8px;">banner: 200px · avatar: 96px sobreposto · padding-top: 48px</div>
+  </div>
+
+  <div>
+    <div class="tok" style="margin-bottom:10px;">BREAKPOINTS</div>
+    <div class="grid4">
+      <div class="card-base card-sm" style="text-align:center;">
+        <div style="font-size:20px;font-weight:700;color:var(--primary);">📱</div>
+        <div style="font-size:12px;font-weight:600;margin:4px 0;">Mobile</div>
+        <div class="val">&lt; 768px<br>1 col<br>bottom nav</div>
+      </div>
+      <div class="card-base card-sm" style="text-align:center;">
+        <div style="font-size:20px;font-weight:700;color:var(--secondary);">📲</div>
+        <div style="font-size:12px;font-weight:600;margin:4px 0;">Tablet</div>
+        <div class="val">768–1024px<br>sidebar 88px<br>sem right panel</div>
+      </div>
+      <div class="card-base card-sm" style="text-align:center;">
+        <div style="font-size:20px;font-weight:700;color:var(--gold);">💻</div>
+        <div style="font-size:12px;font-weight:600;margin:4px 0;">Laptop</div>
+        <div class="val">1024–1280px<br>sidebar 280px<br>right opcional</div>
+      </div>
+      <div class="card-base card-sm" style="text-align:center;">
+        <div style="font-size:20px;font-weight:700;color:var(--coral);">🖥️</div>
+        <div style="font-size:12px;font-weight:600;margin:4px 0;">Desktop</div>
+        <div class="val">&gt; 1280px<br>3 colunas<br>full layout</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════ GRADIENTS ════════════ -->
+<div id="tab-gradients" class="tab-panel">
+<div class="panel">
+  <div class="sec-head">
+    <span class="sec-num">15</span>
+    <span class="sec-title">Gradientes</span>
+    <span class="sec-sub">Clique para copiar o CSS</span>
+  </div>
+
+  <div class="grid3">
+    <div>
+      <div class="grad-item" style="background:linear-gradient(135deg,#1a1a2e 0%,#2d1b69 50%,#0f0e17 100%);"></div>
+      <div class="tok" style="margin:6px 0 4px;">HERO BACKGROUND</div>
+      <div class="chip" onclick="copy('linear-gradient(135deg, #1a1a2e 0%, #2d1b69 50%, #0f0e17 100%)')">copiar</div>
+    </div>
+    <div>
+      <div class="grad-item" style="background:linear-gradient(135deg,#6c47ff,#0d9488);"></div>
+      <div class="tok" style="margin:6px 0 4px;">CTA PRINCIPAL</div>
+      <div class="chip" onclick="copy('linear-gradient(135deg, #6c47ff, #0d9488)')">copiar</div>
+    </div>
+    <div>
+      <div class="grad-item" style="background:linear-gradient(90deg,#d97706,#f59e0b,#d97706);background-size:200%;animation:shimmer 2s linear infinite;"></div>
+      <div class="tok" style="margin:6px 0 4px;">BADGE PREMIUM / SHIMMER</div>
+      <div class="chip" onclick="copy('linear-gradient(90deg, #d97706, #f59e0b, #d97706); background-size: 200%; animation: shimmer 2s linear infinite')">copiar</div>
+    </div>
+    <div>
+      <div class="grad-item" style="background:linear-gradient(90deg,#6c47ff,#0d9488);"></div>
+      <div class="tok" style="margin:6px 0 4px;">XP BAR</div>
+      <div class="chip" onclick="copy('linear-gradient(90deg, #6c47ff, #0d9488)')">copiar</div>
+    </div>
+    <div>
+      <div class="grad-item" style="background:radial-gradient(circle at center,rgba(108,71,255,.5) 0%,transparent 70%),#0f0e17;"></div>
+      <div class="tok" style="margin:6px 0 4px;">AURA DE PERFIL</div>
+      <div class="chip" onclick="copy('radial-gradient(circle, rgba(108,71,255,.5) 0%, transparent 70%)')">copiar</div>
+    </div>
+    <div>
+      <div class="grad-item" style="background:linear-gradient(180deg,transparent 0%,rgba(15,14,23,.95) 100%),linear-gradient(135deg,#6c47ff,#0d9488);"></div>
+      <div class="tok" style="margin:6px 0 4px;">BANNER OVERLAY</div>
+      <div class="chip" onclick="copy('linear-gradient(180deg, transparent 0%, rgba(15,14,23,.95) 100%)')">copiar</div>
+    </div>
+    <div>
+      <div class="grad-item" style="background:rgba(255,255,255,.04);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);"></div>
+      <div class="tok" style="margin:6px 0 4px;">GLASSMORPHISM</div>
+      <div class="chip" onclick="copy('background: rgba(255,255,255,.04); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.1)')">copiar</div>
+    </div>
+    <div>
+      <div class="grad-item" style="background:linear-gradient(135deg,rgba(224,92,62,.2),rgba(224,92,62,.05)),var(--card);"></div>
+      <div class="tok" style="margin:6px 0 4px;">CARD LIVE / CORAL TINT</div>
+      <div class="chip" onclick="copy('background: linear-gradient(135deg, rgba(224,92,62,.15), rgba(224,92,62,.03))')">copiar</div>
+    </div>
+    <div>
+      <div class="grad-item" style="background:conic-gradient(#6c47ff,#0d9488,#d97706,#e05c3e,#6c47ff);opacity:.7;border-radius:12px;"></div>
+      <div class="tok" style="margin:6px 0 4px;">AURA PREMIUM (conic)</div>
+      <div class="chip" onclick="copy('conic-gradient(#6c47ff, #0d9488, #d97706, #e05c3e, #6c47ff)')">copiar</div>
+    </div>
+  </div>
+
+  <div style="margin-top:24px;">
+    <div class="tok" style="margin-bottom:12px;">TRANSITIONS PADRÃO</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <div class="chip" onclick="copy('transition: all 150ms cubic-bezier(0.4,0,0.2,1)')">150ms ease — hover rápido</div>
+      <div class="chip" onclick="copy('transition: all 200ms cubic-bezier(0.4,0,0.2,1)')">200ms ease — padrão</div>
+      <div class="chip" onclick="copy('transition: all 300ms cubic-bezier(0.4,0,0.2,1)')">300ms ease — modais / sheets</div>
+      <div class="chip" onclick="copy('animation: fadeInUp 400ms cubic-bezier(0.4,0,0.2,1) both')">fadeInUp 400ms — entrada de página</div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div><!-- /wrapper -->
+
+<!-- COPY TOOLTIP -->
+<div id="ctip">Copiado ✓</div>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+let tipTimer;
+function copy(text) {
+  navigator.clipboard.writeText(text).catch(() => {});
+  const tip = document.getElementById('ctip');
+  tip.classList.add('show');
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => tip.classList.remove('show'), 1600);
+}
+</script>
+</body>
+</html>
+HTMLEOF
+echo "Done"
